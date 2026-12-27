@@ -1,0 +1,9 @@
+{
+  "appId": "com.aile.kostebekkim",
+  "appName": "Köstebek Kim",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#FFFBF4"
+  }
+}

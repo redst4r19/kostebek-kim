@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Köstebek Kim" />
+  <title>Köstebek Kim? — Aile & Çocuk Kelime Oyunu</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" id="brandHome" title="Ana Ekrana Dön">
+        <div class="brand-avatar">
+          <img src="./icons/mascot.jpg" alt="Köstebek Kim maskotu" />
+        </div>
+        <div>
+          <div class="brand-title">Köstebek Kim?</div>
+          <div class="brand-sub">Gizli Kelime Oyunu</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="soundToggle" title="Sesi Aç / Kapat" aria-label="Sesi Aç veya Kapat">🔊</button>
+        <button class="icon-btn" id="rulesBtn" title="Nasıl Oynanır?" aria-label="Nasıl Oynanır">?</button>
+      </div>
+    </header>
+
+    <!-- SETUP -->
+    <main id="screen-setup" class="screen active">
+      <div class="card">
+        <div class="hero-banner">
+          <div class="hero-mascot">
+            <img src="./icons/mascot.jpg" alt="Dedektif Köstebek" />
+          </div>
+          <div class="hero-copy">
+            <h1>Köstebek Kim?</h1>
+            <p>Herkes gizli kelimesini görsün. Köstebekte de çok yakın bir kelime var!</p>
+            <div class="hero-pill" id="heroPairBadge">📚 Yakın kelime çiftleri</div>
+          </div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Oyun Modu">
+          <button type="button" class="mode-tab active" id="modeLocalTab" role="tab" aria-selected="true">
+            📱 Aynı Cihaz
+          </button>
+          <button type="button" class="mode-tab" id="modeOnlineTab" role="tab" aria-selected="false">
+            🌐 Online Oda <span class="soon-tag">Yakında</span>
+          </button>
+        </div>
+
+        <!-- Local Pass-and-Play Setup -->
+        <div id="localSetupPanel">
+          <div class="section">
+            <div class="section-head">
+              <span class="section-label">Yaş Grubu</span>
+            </div>
+            <div class="age-grid" id="ageGrid"></div>
+          </div>
+
+          <div class="section">
+            <div class="stepper-grid">
+              <div class="stepper-box">
+                <div>
+                  <div class="stepper-title">Oyuncu</div>
+                  <div class="stepper-val" id="playerCountVal">4</div>
+                </div>
+                <div class="step-btns">
+                  <button type="button" class="step-btn" id="playerMinus" aria-label="Oyuncu azalt">−</button>
+                  <button type="button" class="step-btn" id="playerPlus" aria-label="Oyuncu artır">+</button>
+                </div>
+              </div>
+
+              <div class="stepper-box">
+                <div>
+                  <div class="stepper-title">Köstebek</div>
+                  <div class="stepper-val" id="moleCountVal">1</div>
+                </div>
+                <div class="step-btns">
+                  <button type="button" class="step-btn" id="moleMinus" aria-label="Köstebek azalt">−</button>
+                  <button type="button" class="step-btn" id="molePlus" aria-label="Köstebek artır">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <span class="section-label">Oyuncu İsimleri</span>
+              <button type="button" class="link-btn" id="resetNamesBtn">Sıfırla</button>
+            </div>
+            <div class="players-grid" id="playersGrid"></div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <span class="section-label">Kelime Paketi</span>
+              <span class="section-badge" id="filteredPairCount">0 çift hazır</span>
+            </div>
+            <div class="chips" id="categoryChips"></div>
+          </div>
+
+          <div class="section">
+            <div class="toggle-row" id="moleKnowsToggle" role="switch" aria-checked="false" tabindex="0">
+              <div>
+                <div class="toggle-title">Köstebek kendini bilsin mi?</div>
+                <div class="toggle-desc" id="moleKnowsDesc">Kapalı: Kimse rolünü bilmez, sadece yakın kelimeyi görür!</div>
+              </div>
+              <div class="switch" id="moleKnowsSwitch"></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-amber" id="startGameBtn">🚀 Oyunu Başlat</button>
+        </div>
+
+        <!-- Future Online Mode Preview -->
+        <div id="onlinePreviewPanel" class="hidden">
+          <div class="online-card">
+            <div class="online-card-emoji">🌍</div>
+            <h3>Online Oda Sistemi (Altyapı Hazır)</h3>
+            <p>Uygulama mimarisi online çok oyunculu mod için ayrı bir bağlantı katmanıyla (<code>transport.js</code>) hazırlandı.</p>
+            <div class="online-features">
+              <div class="online-feat">🔑 4 haneli oda koduyla katılım</div>
+              <div class="online-feat">🔒 Gizli kelimelerin sunucudan dağıtımı</div>
+              <div class="online-feat">⏱️ Senkronize ipucu sayacı</div>
+              <div class="online-feat">🗳️ Anlık canlı oylama</div>
+            </div>
+            <button type="button" class="btn btn-teal" id="switchToLocalBtn">📱 Aynı Cihazda Hemen Oyna</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-note">Çevrimdışı çalışır • PWA & Google Play'e hazır altyapı</div>
+    </main>
+
+    <!-- REVEAL -->
+    <section id="screen-reveal" class="screen">
+      <div class="card">
+        <div class="progress-top">
+          <span id="revealProgressLabel">Oyuncu 1 / 4</span>
+          <span id="revealMetaBadge">🌈 Tüm Yaşlar</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="revealProgressFill" style="width: 25%"></div>
+        </div>
+
+        <div class="phase-head">
+          <span class="phase-badge">🔒 Gizli Kelime Sırası</span>
+          <h2 class="phase-title" id="revealPlayerName">Oyuncu 1</h2>
+          <p class="phase-sub">Ekranı sadece bu oyuncu görsün!</p>
+        </div>
+
+        <div class="flip-stage">
+          <div class="flip-card" id="flipCard" role="button" tabindex="0" aria-label="Kartı çevirmek için dokun">
+            <div class="flip-face flip-front">
+              <div class="flip-front-icon">
+                <img src="./icons/mascot.jpg" alt="Köstebek kartı" />
+              </div>
+              <div class="flip-front-title">Kartı Çevirmek İçin Dokun</div>
+              <div class="flip-front-sub">Etrafına bak, kimse ekranı görmesin.</div>
+            </div>
+            <div class="flip-face flip-back" id="flipBackFace">
+              <div class="secret-label" id="secretLabel">Senin Gizli Kelimen</div>
+              <div class="secret-word" id="secretWord">ELMA</div>
+              <div class="secret-note" id="secretNote">Aklında tut ve tekrar dokunup gizle!</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-teal" id="nextPlayerBtn" disabled>Gizle ve Sıradakine Geç →</button>
+        <div class="center-link">
+          <button type="button" class="link-btn" id="cancelRoundBtn">Ana ekrana dön</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISCUSS -->
+    <section id="screen-discuss" class="screen">
+      <div class="card">
+        <div class="starter-banner">
+          <div class="starter-label">İlk İpucunu Versin</div>
+          <div class="starter-name" id="starterName">Oyuncu 1</div>
+        </div>
+
+        <div class="timer-box">
+          <div class="timer-display" id="timerDisplay">02:00</div>
+          <div class="timer-btns">
+            <button type="button" class="pill-btn active" id="timerToggleBtn">▶ Başlat</button>
+            <button type="button" class="pill-btn" id="timerAddBtn">+30 sn</button>
+            <button type="button" class="pill-btn" id="timerResetBtn">↻ Sıfırla</button>
+          </div>
+        </div>
+
+        <div class="tip-strip">
+          💡 <strong>Kısa kural:</strong> Herkes sırayla kelimesini söylemeden <strong>1 kısa ipucu</strong> verir. Kimin kelimesi yakın ama farklı?
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <span class="section-label">İpucu Sırası</span>
+            <span class="section-badge" id="remainingMolesHint">1 köstebek gizli</span>
+          </div>
+          <div class="clue-grid" id="clueGrid"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft" id="newClueRoundBtn">🔄 Yeni Tur</button>
+          <button type="button" class="btn btn-coral" id="goToVoteBtn">🕵️ Oylamaya Geç</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOTE -->
+    <section id="screen-vote" class="screen">
+      <div class="card">
+        <div class="phase-head">
+          <span class="phase-badge" style="background: var(--coral-soft); color: var(--coral-dark);">🗳️ Oylama Zamanı</span>
+          <h2 class="phase-title">Köstebek Kim?</h2>
+          <p class="phase-sub">En çok oy alan oyuncuyu seçin.</p>
+        </div>
+
+        <div class="vote-grid" id="voteGrid"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft" id="backToDiscussBtn">← Konuşmaya Dön</button>
+          <button type="button" class="btn btn-soft" id="revealAllEarlyBtn">👀 Sonucu Aç</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="screen-result" class="screen">
+      <div class="card">
+        <div class="result-banner civilians" id="resultBanner">
+          <div class="result-emoji" id="resultEmoji">🎉</div>
+          <h2 class="result-title" id="resultTitle">Siviller Kazandı!</h2>
+          <p class="result-sub" id="resultSub">Köstebeği yakaladınız!</p>
+        </div>
+
+        <div class="words-compare">
+          <div class="word-box civil">
+            <div class="word-box-label">Sivillerin Kelimesi</div>
+            <div class="word-box-val" id="resCivilWord">ELMA</div>
+          </div>
+          <div class="word-box mole">
+            <div class="word-box-label">Köstebeğin Kelimesi</div>
+            <div class="word-box-val" id="resMoleWord">ARMUT</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <span class="section-label">Kim Neydi?</span>
+          </div>
+          <div class="roles-list" id="rolesList"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-amber" id="playAgainSameBtn">🔁 Aynı Oyuncularla Oyna</button>
+          <button type="button" class="btn btn-soft" id="backToSetupBtn">⚙️ Ayarlara Dön</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">Nasıl Oynanır? 🕵️</h3>
+      <ol class="modal-steps">
+        <li><strong>Yaş ve paket seç:</strong> Grubun yaşına göre <em>6–8 Yaş</em>, <em>9–12 Yaş</em> veya <em>13+ / Aile</em> kelimelerini seçin.</li>
+        <li><strong>Gizlice bak:</strong> Telefon elden ele dolaşır. Herkes kartına dokunup çevirir, kelimesini aklında tutar ve gizler.</li>
+        <li><strong>İpucu ver:</strong> Sırayla herkes kelimesini söylemeden 1 kısa ipucu söyler. Çok açık vermeyin!</li>
+        <li><strong>Oyla:</strong> Şüphelendiğiniz kişiyi eleyin. Tüm köstebekler yakalanırsa siviller kazanır!</li>
+      </ol>
+      <button type="button" class="btn btn-teal" id="closeRulesBtn">Anladım!</button>
+    </div>
+  </div>
+
+  <!-- Confirm Vote Modal -->
+  <div class="modal-backdrop" id="confirmVoteModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title" id="confirmVoteTitle" style="text-align: center;">Oylamayı Onayla</h3>
+      <p class="modal-center-text" id="confirmVoteText"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-soft" id="confirmVoteCancel">Vazgeç</button>
+        <button type="button" class="btn btn-coral" id="confirmVoteOk">Evet, Seç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elimination Modal -->
+  <div class="modal-backdrop" id="elimModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-center-emoji" id="elimEmoji">🎯</div>
+      <h3 class="modal-title" id="elimTitle" style="text-align: center;">Oyuncu</h3>
+      <p class="modal-center-text" id="elimDesc"></p>
+      <button type="button" class="btn btn-amber" id="elimContinueBtn">Devam Et</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./js/words.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/transport.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

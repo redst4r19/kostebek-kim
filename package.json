@@ -1,0 +1,18 @@
+{
+  "name": "kostebek-kim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Çocuklar ve aileler için gizlilik esaslı Köstebek Kim oyunu (PWA + Android Capacitor)",
+  "scripts": {
+    "android:init": "npx cap add android && npx cap sync android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

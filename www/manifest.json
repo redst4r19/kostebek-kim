@@ -1,0 +1,26 @@
+{
+  "name": "Köstebek Kim? — Aile ve Çocuk Kelime Oyunu",
+  "short_name": "Köstebek Kim",
+  "description": "Yaş gruplarına göre kolay, orta ve aile seviyesi yakın kelimeler veren gizlilik esaslı köstebek oyunu.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFBF4",
+  "theme_color": "#0D9488",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
